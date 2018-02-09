@@ -37,6 +37,7 @@ public:
     Shader fragShader;
     Shader normalShader;
     Shader testShader;
+    Shader depthMapVisShader;
 
 private:
     GLFWwindow* window;
@@ -65,6 +66,11 @@ private:
     unsigned int screenVBO;
     Shader screenShader;
 
+    unsigned int depthMapBuffer;
+    unsigned int depthMapTexture;
+    unsigned int depthMapVisTexture;
+    Shader depthShader;
+
     unsigned int skyboxTexture;
     unsigned int skyboxVAO;
     unsigned int skyboxVBO;
@@ -90,12 +96,13 @@ private:
 
     void initGLFW();
     void initFrameBuffer();
+    void initDepthMap();
     void initUBO();
     unsigned int loadCubeMap(std::vector<std::string> faces);
     void processInput(GLFWwindow* window);
     void initShaders();
     void processPhysics();
-    void renderModel(Mesh *mesh, glm::mat4 view, Shader *overrideShader = nullptr);
+    void renderModel(Mesh *mesh, glm::mat4 view, bool calculateNormalMatrix, Shader *overrideShader = nullptr);
     void renderParticleField(ParticleField *field, glm::mat4 view, Shader *overrideShader = nullptr);
     void render();
     void updateLights(Shader *shader);

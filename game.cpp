@@ -4,6 +4,8 @@
 
 Game *game;
 const int AA_SAMPLES = 16;
+const int SHADOW_WIDTH = 1024;
+const int SHADOW_HEIGHT = 1024;
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
     game->frmbuf_size_cb(window, width, height);
@@ -312,6 +314,74 @@ void Game::initFrameBuffer() {
     glBindVertexArray(0);
 }
 
+void Game::initDepthMap() {
+
+    //framebuffer
+    glGenFramebuffers(1, &depthMapBuffer);
+    glBindFramebuffer(GL_FRAMEBUFFER, depthMapBuffer);
+
+    //depth texture
+
+    //depth map texture
+    glGenTextures(1, &depthMapTexture);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, depthMapTexture);
+
+    //depth map texture parameters
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, SHADOW_WIDTH, SHADOW_HEIGHT, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+
+    //depth map texture binding to buffer
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depthMapTexture, 0);
+    glDrawBuffer(GL_NONE);
+    glReadBuffer(GL_NONE);
+    glBindTexture(GL_TEXTURE_2D, 0);
+
+    //color texture
+
+    //color buffer texture
+    glGenTextures(1, &depthMapVisTexture);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, depthMapVisTexture);
+
+    //color texture parameters
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, screenWidth, screenHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+
+    //color texture binding to buffer
+    glBindTexture(GL_TEXTURE_2D, 0);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, depthMapVisTexture, 0);
+
+    //render buffer
+
+    //render buffer
+    unsigned int rbo;
+    glGenRenderbuffers(1, &rbo);
+    glBindRenderbuffer(GL_RENDERBUFFER, rbo);
+
+    //render buffer parameters
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, screenWidth, screenHeight);
+
+    //bind render buffer
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
+    glBindRenderbuffer(GL_RENDERBUFFER, 0);
+
+    //if some error occured
+    if(glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+        std::cout << "Intermediate framebuffer is not complete\n";
+        exit(-1);
+    }
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+}
+
 void Game::initUBO() {
 
     unsigned int matrixIndexLighting = glGetUniformBlockIndex(lightingShader.getID(), "Matrices");
@@ -406,6 +476,8 @@ void Game::initShaders() {
     normalShader = Shader("normal.vert", "uniform.frag", "normal.geom");
     //testShader = Shader("test.vert", "test.frag", "test.geom");
     testShader = Shader("test.vert", "test.frag");
+    depthShader = Shader("depth.vert", "depth.frag");
+    depthMapVisShader = Shader("quad.vert", "dvis.frag");
 }
 
 void Game::processPhysics() {
@@ -424,7 +496,7 @@ void Game::processPhysics() {
     //objects[2]->setLocalPosition(glm::vec3(3*sin(glfwGetTime()), 1.0f, -3.0f));
 }
 
-void Game::renderModel(Mesh *mesh, glm::mat4 viewMatrix, Shader *overrideShader) {
+void Game::renderModel(Mesh *mesh, glm::mat4 viewMatrix, bool calculateNormalMatrix, Shader *overrideShader) {
 
     //preparing shader
     Shader *shader;
@@ -441,8 +513,10 @@ void Game::renderModel(Mesh *mesh, glm::mat4 viewMatrix, Shader *overrideShader)
     shader->setMat4("model", modelMatrix);
 
     //normal matrix
-    glm::mat3 normalMatrix = glm::mat3(glm::transpose(glm::inverse(viewMatrix * modelMatrix)));
-    shader->setMat3("newNormal", normalMatrix);
+    if(calculateNormalMatrix) {
+        glm::mat3 normalMatrix = glm::mat3(glm::transpose(glm::inverse(viewMatrix * modelMatrix)));
+        shader->setMat3("newNormal", normalMatrix);
+    }
 
     mesh->setTextures(shader);
 
@@ -487,6 +561,35 @@ void Game::render() {
         aspectRatio = (float)screenWidth/screenHeight;
     }
 
+    //rendering shadow map
+
+    //initializing
+    glViewport(0, 0, SHADOW_WIDTH, SHADOW_HEIGHT);
+    glBindFramebuffer(GL_FRAMEBUFFER, depthMapBuffer);
+    glClearColor(bgColorR, bgColorG, bgColorB, 1.0f);
+    glStencilMask(0xFF);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+    glEnable(GL_DEPTH_TEST);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, skyboxTexture);
+
+    //setting matrices
+    float near_plane = 1.0f;
+    float far_plane = 7.5f;
+    glm::mat4 lightProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, near_plane, far_plane);
+    glm::mat4 lightView = glm::lookAt(glm::vec3(-2.0f, 4.0f, -1.0f), glm::vec3(0.0f, 0.0, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+    glm::mat4 lightSpaceMatrix = lightProjection * lightView;
+    depthShader.use();
+    depthShader.setMat4("projView", lightSpaceMatrix);
+
+    //render opaque models to depth map
+    glEnable(GL_CULL_FACE);
+    for(Mesh *model: opaqueModels) {
+        renderModel(model, glm::mat4(), false, &depthShader);
+    }
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, screenWidth, screenHeight);
+
     //initializing
     glBindFramebuffer(GL_FRAMEBUFFER, screenFrameBufferMultisample);
     glClearColor(bgColorR, bgColorG, bgColorB, 1.0f);
@@ -521,8 +624,9 @@ void Game::render() {
 
     //render opaque models
     glEnable(GL_CULL_FACE);
+    uniformShader.setVec3("ourColor", glm::vec3(1.0, 1.0, 1.0));
     for(Mesh *model: opaqueModels) {
-        renderModel(model, viewMatrix);
+        renderModel(model, viewMatrix, true);
     }
 
     //render opaque particle fields
@@ -555,11 +659,12 @@ void Game::render() {
     }
 
     //render screen quad
+    glDisable(GL_CULL_FACE);
     glBindFramebuffer(GL_READ_FRAMEBUFFER, screenFrameBufferMultisample);
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, screenFrameBufferIntermediate);
     glBlitFramebuffer(0, 0, screenWidth, screenHeight, 0, 0, screenWidth, screenHeight, GL_COLOR_BUFFER_BIT, GL_NEAREST);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glClearColor(1.0f, 0.0f, 1.0f, 1.0f);
+    glClearColor(0.1f, 0.0f, 0.1f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     screenShader.use();
     glBindVertexArray(screenVAO);
@@ -567,6 +672,21 @@ void Game::render() {
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, screenColorBufferIntermediate);
     glDrawArrays(GL_TRIANGLES, 0, 6);
+
+    ////render depth map
+    //glDisable(GL_CULL_FACE);
+    //glBindFramebuffer(GL_READ_FRAMEBUFFER, depthMapBuffer);
+    //glBindFramebuffer(GL_DRAW_FRAMEBUFFER, screenFrameBufferIntermediate);
+    //glBlitFramebuffer(0, 0, screenWidth, screenHeight, 0, 0, screenWidth, screenHeight, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    //glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    //glClearColor(0.1f, 0.0f, 0.1f, 1.0f);
+    //glClear(GL_COLOR_BUFFER_BIT);
+    //screenShader.use();
+    //glBindVertexArray(screenVAO);
+    //glDisable(GL_DEPTH_TEST);
+    //glActiveTexture(GL_TEXTURE0);
+    //glBindTexture(GL_TEXTURE_2D, screenFrameBufferIntermediate);
+    //glDrawArrays(GL_TRIANGLES, 0, 6);
 
     //final actions
     glfwSwapBuffers(window);

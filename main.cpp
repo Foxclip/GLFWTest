@@ -77,6 +77,7 @@ int main() {
     //game->loadFile("models/prkt/prkt.dae", glm::vec3(0.0f), glm::vec3(0.0f, -90.0f, 0.0f), glm::vec3(1.0));
     //game->addPointLight(3.0f, glm::vec3(1.0), glm::vec3(0.0f, 2.0f, 0.0f), 0.0f, 0.0f, 1.0f, glm::vec3(0.2f));
     //game->setBgColor(0.1f, 0.1f, 0.1f);
+    //game->uniformShader.setVec4("ourColor", 0.5f, 0.1f, 0.1f, 1.0f);
 
     game->start();
 
