@@ -768,6 +768,9 @@ void Game::addParticleField(std::string path, int count, glm::vec3 pos, glm::vec
         exit(-1);
     } else {
         ParticleField *field = new ParticleField(mesh, count);
+        field->setLocalPosition(pos);
+        field->setLocalRotation(rot);
+        field->setLocalScale(scl);
         opaqueParticleFields.push_back(field);
     }
 }

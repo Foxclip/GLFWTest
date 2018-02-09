@@ -249,7 +249,7 @@ void ParticleField::updateModelMatrices() {
         model = glm::translate(model, glm::vec3(x, y, z));
 
         // 2. scale: Scale between 0.05 and 0.25f
-        float scale = 1.0f / 100.0f;
+        float scale = 1.0f / 10.0f;
         model = glm::scale(model, glm::vec3(scale));
 
         // 3. rotation: add random rotation around a (semi)randomly picked rotation axis vector
