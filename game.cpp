@@ -764,7 +764,7 @@ void Game::addSpotLight(float intensity, glm::vec3 color, glm::vec3 position, gl
 void Game::addParticleField(std::string path, int count, glm::vec3 pos, glm::vec3 rot, glm::vec3 scl, bool transparent) {
     Mesh *mesh = loadMesh(path, transparent);
     if(transparent) {
-        std::cout << "Transparent particle field\n";
+        std::cout << "Transparent particle field is not supported yet\n";
         exit(-1);
     } else {
         ParticleField *field = new ParticleField(mesh, count);
