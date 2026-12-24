@@ -28,15 +28,16 @@ set(ASSIMP_BUILD_DOCS OFF CACHE INTERNAL "" FORCE)
 add_subdirectory(assimp)
 
 add_executable(${PROJECT_NAME}
-    main.cpp
-    game.cpp
-    shader.cpp
-    sobject.cpp
-    stb_image.cpp
-    stb_image_write.cpp
+    src/main.cpp
+    src/game.cpp
+    src/shader.cpp
+    src/sobject.cpp
+    src/stb_image.cpp
+    src/stb_image_write.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
