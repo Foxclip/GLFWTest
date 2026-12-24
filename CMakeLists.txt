@@ -6,64 +6,21 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# The vendored submodules (glfw 3.2.1, glm 0.9.x, assimp 3.1) declare
-# cmake_minimum_required(VERSION 2.x), which CMake >= 4 rejects outright.
-# Raise the policy floor instead of editing third-party code; subprojects
-# then configure with deprecation warnings only.
+# assimp 3.1 declares cmake_minimum_required(VERSION 2.x), which
+# CMake >= 4 rejects outright. Raise the policy floor instead of editing
+# third-party code; subprojects then configure with deprecation warnings
+# only. (glfw 3.5 / glm 1.1 use modern minimums and need no workaround.)
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE STRING "" FORCE)
 
-# ---------------------------------------------------------------------------
-# glfw: built manually on Windows. Its CMakeLists calls
-# cmake_policy(SET CMP0042 OLD), which CMake >= 4 forbids, so
-# add_subdirectory(glfw) cannot configure. This mirrors glfw/src/CMakeLists.txt
-# for the Win32/WGL backend (same sources, same generated glfw_config.h).
-# Other platforms fall back to add_subdirectory(glfw).
-# ---------------------------------------------------------------------------
-if(WIN32)
-    set(_GLFW_WIN32 1)
-    configure_file(
-        ${CMAKE_CURRENT_SOURCE_DIR}/glfw/src/glfw_config.h.in
-        ${CMAKE_CURRENT_BINARY_DIR}/glfw/src/glfw_config.h
-        @ONLY
-    )
-
-    add_library(glfw STATIC
-        glfw/src/context.c
-        glfw/src/egl_context.c
-        glfw/src/init.c
-        glfw/src/input.c
-        glfw/src/monitor.c
-        glfw/src/vulkan.c
-        glfw/src/window.c
-        glfw/src/wgl_context.c
-        glfw/src/win32_init.c
-        glfw/src/win32_joystick.c
-        glfw/src/win32_monitor.c
-        glfw/src/win32_time.c
-        glfw/src/win32_tls.c
-        glfw/src/win32_window.c
-    )
-    target_compile_definitions(glfw PRIVATE _GLFW_USE_CONFIG_H)
-    target_include_directories(glfw
-        PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/glfw/include
-        PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/glfw/src
-                ${CMAKE_CURRENT_BINARY_DIR}/glfw/src
-    )
-    target_link_libraries(glfw PRIVATE gdi32)
-    if(MSVC)
-        target_compile_definitions(glfw PRIVATE _CRT_SECURE_NO_WARNINGS)
-    endif()
-else()
-    set(GLFW_BUILD_DOCS OFF CACHE INTERNAL "" FORCE)
-    set(GLFW_BUILD_EXAMPLES OFF CACHE INTERNAL "" FORCE)
-    set(GLFW_BUILD_TESTS OFF CACHE INTERNAL "" FORCE)
-    set(GLFW_INSTALL OFF CACHE INTERNAL "" FORCE)
-    add_subdirectory(glfw)
-endif()
+set(GLFW_BUILD_DOCS OFF CACHE INTERNAL "" FORCE)
+set(GLFW_BUILD_EXAMPLES OFF CACHE INTERNAL "" FORCE)
+set(GLFW_BUILD_TESTS OFF CACHE INTERNAL "" FORCE)
+set(GLFW_INSTALL OFF CACHE INTERNAL "" FORCE)
+add_subdirectory(glfw)
 
 add_subdirectory(glad)
 
-set(GLM_TEST_ENABLE OFF CACHE INTERNAL "" FORCE)
+set(GLM_BUILD_TESTS OFF CACHE INTERNAL "" FORCE)
 add_subdirectory(glm)
 
 # ---------------------------------------------------------------------------
@@ -139,6 +96,8 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 
 # Prevent GLFW from auto-including OpenGL headers; we use glad instead
 target_compile_definitions(${PROJECT_NAME} PRIVATE GLFW_INCLUDE_NONE)
+# GLM 1.0+ gates all glm/gtx/* extensions behind this define
+target_compile_definitions(${PROJECT_NAME} PRIVATE GLM_ENABLE_EXPERIMENTAL)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     glfw
