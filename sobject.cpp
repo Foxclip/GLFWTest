@@ -28,7 +28,14 @@ unsigned int loadTexture(std::string filename, bool srgb, GLenum edge, GLenum in
     return texture;
 }
 
-Mesh::Mesh(Shader *shader, Material material, std::vector<Vertex> vertices, std::vector<unsigned int> indices, GLenum edge) {
+Mesh::Mesh(
+    const std::string& name,
+    Shader *shader,
+    Material material,
+    std::vector<Vertex> vertices,
+    std::vector<unsigned int> indices,
+    GLenum edge
+) : SObject(name) {
     this->transform = glm::mat4();
     this->shader = shader;
     this->material = material;
@@ -190,6 +197,14 @@ std::vector<SObject*>& SObject::getChildren() {
     return children;
 }
 
+const std::string& SObject::getName() const {
+    return this->name;
+}
+
+void SObject::setName(const std::string& name) {
+    this->name = name;
+}
+
 Shader *Mesh::getShader() {
     return shader;
 }
@@ -198,11 +213,10 @@ void Mesh::setShader(Shader *shader) {
     this->shader = shader;
 }
 
-SObject::SObject() {
-    parent = nullptr;
-}
+SObject::SObject(const std::string& name) : name(name) { }
 
-SObject::SObject(glm::vec3 pos, glm::vec3 rot, glm::vec3 scl) {
+SObject::SObject(const std::string& name, glm::vec3 pos, glm::vec3 rot, glm::vec3 scl)
+: name(name) {
     glm::mat4 matrix;
     matrix = glm::translate(matrix, pos);
     glm::vec3 deltaYpr = glm::vec3(glm::radians(rot.x), glm::radians(rot.y), glm::radians(rot.z));
@@ -212,7 +226,7 @@ SObject::SObject(glm::vec3 pos, glm::vec3 rot, glm::vec3 scl) {
     transform = matrix;
 }
 
-ParticleField::ParticleField(Mesh *mesh, int count) {
+ParticleField::ParticleField(const std::string& name, Mesh *mesh, int count): SObject(name) {
     modelMatrices.resize(count);
     this->mesh = mesh;
     this->count = count;

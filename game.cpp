@@ -75,6 +75,7 @@ SObject* Game::loadFile(std::string path, glm::vec3 pos, glm::vec3 rot, glm::vec
     settings.transparent = transparent;
     settings.edg = edge;
     SObject *rootNode = loadAllMeshes(path, settings);
+    rootNode->setName(path);
     rootNode->setLocalPosition(pos);
     rootNode->setLocalRotation(rot);
     rootNode->setLocalScale(scl);
@@ -767,7 +768,7 @@ void Game::addParticleField(std::string path, int count, glm::vec3 pos, glm::vec
         std::cout << "Transparent particle field is not supported yet\n";
         exit(-1);
     } else {
-        ParticleField *field = new ParticleField(mesh, count);
+        ParticleField *field = new ParticleField(path, mesh, count);
         field->setLocalPosition(pos);
         field->setLocalRotation(rot);
         field->setLocalScale(scl);
@@ -831,6 +832,7 @@ SObject* Game::processNode(aiNode* node, const aiScene* scene, SObject *parent, 
 
     //putting transforms in SObject
     SObject *newObject = new SObject(
+        std::string(node->mName.C_Str()),
         glm::vec3(nodeTranslation.x, nodeTranslation.y, nodeTranslation.z),
         glm::vec3(nodeRotation.x, nodeRotation.y, nodeRotation.z),
         glm::vec3(nodeScale.x, nodeScale.y, nodeScale.z)
@@ -957,7 +959,7 @@ Mesh* Game::processMesh(aiMesh* mesh, const aiScene* scene, MeshSettings setting
                              hasDiffuse, hasSpecular
     };
 
-    return new Mesh(settings.shader, newMaterial, vertices, indices, settings.edg);
+    return new Mesh(std::string(mesh->mName.C_Str()), settings.shader, newMaterial, vertices, indices, settings.edg);
 
 }
 

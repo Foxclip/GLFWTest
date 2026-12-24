@@ -73,8 +73,8 @@ struct SpotLight {
 
 class SObject {
 public:
-    SObject();
-    SObject(glm::vec3 pos, glm::vec3 rot, glm::vec3 scl);
+    SObject(const std::string& name);
+    SObject(const std::string& name, glm::vec3 pos, glm::vec3 rot, glm::vec3 scl);
     glm::mat4 getGlobalTransform();
     glm::vec3 getGlobalPosition();
     void setLocalPosition(glm::vec3 position);
@@ -86,18 +86,27 @@ public:
     void setParent(SObject *parent);
     void addChild(SObject *object);
     std::vector<SObject*>& getChildren();
+    const std::string& getName() const;
+    void setName(const std::string& name);
 
 protected:
+    std::string name;
     SObject *parent;
     std::vector<SObject*> children;
     glm::mat4 transform;
-
 
 };
 
 class Mesh: public SObject {
 public:
-    Mesh(Shader *shader, Material material, std::vector<Vertex> vertices, std::vector<unsigned int> indices, GLenum edge);
+    Mesh(
+        const std::string& name,
+        Shader *shader,
+        Material material,
+        std::vector<Vertex> vertices,
+        std::vector<unsigned int> indices,
+        GLenum edge
+    );
     Material getMaterial();
     unsigned int getVAO();
     unsigned int getIndexCount();
@@ -122,7 +131,7 @@ private:
 
 class ParticleField: public SObject {
 public:
-    ParticleField(Mesh *mesh, int count);
+    ParticleField(const std::string& name, Mesh *mesh, int count);
     Mesh* getMesh();
     std::vector<glm::mat4>& getModelMatrices();
     int getCount();
