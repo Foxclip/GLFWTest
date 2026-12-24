@@ -1,0 +1,4 @@
+*.dll
+*.vcxproj.user
+Debug/
+Release/
