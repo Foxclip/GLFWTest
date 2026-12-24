@@ -14,11 +14,25 @@ struct Vertex {
     glm::vec2 TexCoords;
 };
 
-unsigned int loadTexture(std::string filename, bool srgb, GLenum edge = GL_REPEAT, GLenum interpolation = GL_LINEAR);
+unsigned int loadFromData(
+    unsigned char* data,
+    int width,
+    int height,
+    bool srgb,
+    GLenum edge = GL_REPEAT,
+    GLenum interpolation = GL_LINEAR
+);
+unsigned int loadFromFile(
+    std::string filename,
+    bool srgb,
+    GLenum edge = GL_REPEAT,
+    GLenum interpolation = GL_LINEAR
+);
 
 class Texture {
 public:
     Texture() {}
+    Texture(unsigned char* data, int width, int height, bool srgb, GLenum edge = GL_REPEAT);
     Texture(std::string filename, bool srgb, GLenum edge = GL_REPEAT);
     std::string path;
     unsigned int getId();
