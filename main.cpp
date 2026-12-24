@@ -109,5 +109,6 @@ int main(int argc, char* argv[]) {
     return 0;
 
     // TODO: update libraries and simplify CMakeLists.txt
+    // TODO: fix compiler warnings
 
 }
