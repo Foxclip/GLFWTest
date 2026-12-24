@@ -36,7 +36,7 @@ Mesh::Mesh(
     std::vector<unsigned int> indices,
     GLenum edge
 ) : SObject(name) {
-    this->transform = glm::mat4();
+    this->transform = glm::mat4(1.0f);
     this->shader = shader;
     this->material = material;
     this->vertices = vertices;
@@ -213,11 +213,11 @@ void Mesh::setShader(Shader *shader) {
     this->shader = shader;
 }
 
-SObject::SObject(const std::string& name) : name(name) { }
+SObject::SObject(const std::string& name) : name(name), transform(1.0f) { }
 
 SObject::SObject(const std::string& name, glm::vec3 pos, glm::vec3 rot, glm::vec3 scl)
 : name(name) {
-    glm::mat4 matrix;
+    glm::mat4 matrix(1.0f);
     matrix = glm::translate(matrix, pos);
     glm::vec3 deltaYpr = glm::vec3(glm::radians(rot.x), glm::radians(rot.y), glm::radians(rot.z));
     glm::mat4 rotation = glm::yawPitchRoll(deltaYpr.x, deltaYpr.y, deltaYpr.z);
@@ -250,7 +250,7 @@ void ParticleField::updateModelMatrices() {
 
     for(unsigned int i = 0; i < count; i++) {
 
-        glm::mat4 model;
+        glm::mat4 model(1.0f);
 
         // 1. translation: displace along circle with 'radius' in range [-offset, offset]
         float angle = (float)i / (float)count * 360.0f;

@@ -599,7 +599,7 @@ void Game::render() {
     //render opaque models to depth map
     glEnable(GL_CULL_FACE);
     for(Mesh *model: opaqueModels) {
-        renderModel(model, glm::mat4(), false, &depthShader);
+        renderModel(model, glm::mat4(1.0f), false, &depthShader);
     }
 
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
