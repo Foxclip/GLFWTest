@@ -100,7 +100,7 @@ unsigned int Mesh::getVAO() {
 }
 
 unsigned int Mesh::getIndexCount() {
-    return indices.size();
+    return static_cast<unsigned int>(indices.size());
 }
 
 void Mesh::setupMesh() {
@@ -244,11 +244,11 @@ std::vector<glm::mat4>& ParticleField::getModelMatrices() {
 
 void ParticleField::updateModelMatrices() {
 
-    srand(glfwGetTime()); // initialize random seed	
+    srand(static_cast<int>(glfwGetTime())); // initialize random seed	
     float radius = 10.0;
     float offset = 2.5f;
 
-    for(unsigned int i = 0; i < count; i++) {
+    for(int i = 0; i < count; i++) {
 
         glm::mat4 model(1.0f);
 
@@ -267,7 +267,7 @@ void ParticleField::updateModelMatrices() {
         model = glm::scale(model, glm::vec3(scale));
 
         // 3. rotation: add random rotation around a (semi)randomly picked rotation axis vector
-        float rotAngle = (rand() % 360);
+        float rotAngle = static_cast<float>((rand() % 360));
         model = glm::rotate(model, rotAngle, glm::vec3(0.4f, 0.6f, 0.8f));
 
         // 4. now add to list of matrices

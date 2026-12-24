@@ -31,8 +31,8 @@ Game::~Game() {
 }
 
 void Game::addDirectionalLight(Shader *shader, float intensity, glm::vec3 color, glm::vec3 direction, glm::vec3 ambient) {
-    shader->setInt("dirLightCount", dirLights.size());
-    int index = dirLights.size() - 1;
+    shader->setInt("dirLightCount", static_cast<int>(dirLights.size()));
+    int index = static_cast<int>(dirLights.size() - 1);
     shader->use();
     shader->setFloat("dirLights["+std::to_string(index)+"].intensity", dirLights[index].intensity);
     shader->setVec3("dirLights["+std::to_string(index)+"].color", dirLights[index].color);
@@ -41,8 +41,8 @@ void Game::addDirectionalLight(Shader *shader, float intensity, glm::vec3 color,
 }
 
 void Game::addPointLight(Shader *shader, float intensity, glm::vec3 color, glm::vec3 position, float constant, float linear, float quadratic, glm::vec3 ambient) {
-    shader->setInt("pointLightCount", pointLights.size());
-    int index = pointLights.size() - 1;
+    shader->setInt("pointLightCount", static_cast<int>(pointLights.size()));
+    int index = static_cast<int>(pointLights.size() - 1);
     shader->use();
     shader->setFloat("pointLights["+std::to_string(index)+"].intensity", pointLights[index].intensity);
     shader->setVec3("pointLights["+std::to_string(index)+"].color", pointLights[index].color);
@@ -55,8 +55,8 @@ void Game::addPointLight(Shader *shader, float intensity, glm::vec3 color, glm::
 }
 
 void Game::addSpotLight(Shader *shader, float intensity, glm::vec3 color, glm::vec3 position, glm::vec3 direction, float constant, float linear, float quadratic, glm::vec3 ambient, float cutOff, float outerCutOff) {
-    shader->setInt("spotLightCount", spotLights.size());
-    int index = spotLights.size();
+    shader->setInt("spotLightCount", static_cast<int>(spotLights.size()));
+    int index = static_cast<int>(spotLights.size() - 1);
     shader->use();
     shader->setFloat("spotLights["+std::to_string(index)+"].intensity", spotLights[index].intensity);
     shader->setVec3("spotLights["+std::to_string(index)+"].color", spotLights[index].color);
@@ -107,20 +107,22 @@ void Game::frmbuf_size_cb(GLFWwindow * window, int width, int height) {
 }
 
 void Game::mouseCb(GLFWwindow * window, double xpos, double ypos) {
+    float xposf = static_cast<float>(xpos);
+    float yposf = static_cast<float>(ypos);
     if(firstMouse) {
-        lastX = xpos;
-        lastY = ypos;
+        lastX = xposf;
+        lastY = yposf;
         firstMouse = false;
     }
-    float xoffset = xpos - lastX;
-    float yoffset = lastY - ypos;
-    lastX = xpos;
-    lastY = ypos;
+    float xoffset = xposf - lastX;
+    float yoffset = lastY - yposf;
+    lastX = xposf;
+    lastY = yposf;
     camera.processMouse(xoffset, yoffset);
 }
 
 void Game::scrCb(GLFWwindow * window, double xoffset, double yoffset) {
-    camera.processScroll(yoffset);
+    camera.processScroll(static_cast<float>(yoffset));
 }
 
 void Game::initGLFW(bool minimized) {
@@ -447,7 +449,7 @@ void Game::processInput(GLFWwindow * window) {
         glfwSetWindowShouldClose(window, true);
     }
 
-    float currentFrame = glfwGetTime();
+    float currentFrame = static_cast<float>(glfwGetTime());
     deltaTime = currentFrame - lastFrame;
     lastFrame = currentFrame;
     if(glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
@@ -710,9 +712,9 @@ void Game::render() {
 
 void Game::updateLights(Shader *shader) {
     shader->use();
-    shader->setInt("dirLightCount", dirLights.size());
-    shader->setInt("pointLightCount", pointLights.size());
-    shader->setInt("spotLightCount", spotLights.size());
+    shader->setInt("dirLightCount", static_cast<int>(dirLights.size()));
+    shader->setInt("pointLightCount", static_cast<int>(pointLights.size()));
+    shader->setInt("spotLightCount", static_cast<int>(spotLights.size()));
 }
 
 void Game::setLights(Shader *shader, glm::mat4 viewMatrix) {
@@ -829,7 +831,7 @@ bool Game::saveScreenshot(const std::string& file_path) {
         std::error_code ec;
         std::filesystem::create_directories(path.parent_path(), ec);
     }
-    return stbi_write_png(file_path.c_str(), screenWidth, screenHeight, 3, pixels.data(), rowSize) != 0;
+    return stbi_write_png(file_path.c_str(), screenWidth, screenHeight, 3, pixels.data(), static_cast<int>(rowSize)) != 0;
 }
 
 SObject* Game::loadAllMeshes(std::string path, MeshSettings settings) {
@@ -865,7 +867,7 @@ Mesh* Game::findFirstMesh(aiNode* node, const aiScene* scene, MeshSettings setti
     } else if(node->mNumChildren > 0) {
         return findFirstMesh(node->mChildren[0], scene, settings);
     } else {
-        std::cout << "Error while loading mesh: mesh not found\n";
+        throw std::runtime_error("Error while loading mesh: mesh not found in " + std::string(node->mName.C_Str()));
     }
 }
 
@@ -888,7 +890,7 @@ SObject* Game::processNode(aiNode* node, const aiScene* scene, SObject *parent, 
     nodes.push_back(newObject);
 
     //adding meshes
-    for(int i = 0; i < node->mNumMeshes; i++) {
+    for(int i = 0; i < static_cast<int>(node->mNumMeshes); i++) {
         aiMesh *assimpMesh = scene->mMeshes[node->mMeshes[i]];
         Mesh *newMesh = processMesh(assimpMesh, scene, settings);
         newMesh->setParent(newObject);
@@ -901,7 +903,7 @@ SObject* Game::processNode(aiNode* node, const aiScene* scene, SObject *parent, 
     }
 
     //recursively calling for children
-    for(int i = 0; i < node->mNumChildren; i++) {
+    for(int i = 0; i < static_cast<int>(node->mNumChildren); i++) {
         SObject *newNode = processNode(node->mChildren[i], scene, newObject, settings);
         newNode->setParent(newObject);
         newObject->addChild(newNode);
@@ -916,7 +918,7 @@ Mesh* Game::processMesh(aiMesh* mesh, const aiScene* scene, MeshSettings setting
     std::vector<Vertex> vertices;
     std::vector<unsigned int> indices;
 
-    for(int i = 0; i < mesh->mNumVertices; i++) {
+    for(int i = 0; i < static_cast<int>(mesh->mNumVertices); i++) {
 
         Vertex vertex;
 
@@ -944,9 +946,9 @@ Mesh* Game::processMesh(aiMesh* mesh, const aiScene* scene, MeshSettings setting
         vertices.push_back(vertex);
     }
 
-    for(int i = 0; i < mesh->mNumFaces; i++) {
+    for(int i = 0; i < static_cast<int>(mesh->mNumFaces); i++) {
         aiFace face = mesh->mFaces[i];
-        for(int j = 0; j < face.mNumIndices; j++) {
+        for(int j = 0; j < static_cast<int>(face.mNumIndices); j++) {
             indices.push_back(face.mIndices[j]);
         }
     }
@@ -1013,7 +1015,7 @@ Mesh* Game::processMesh(aiMesh* mesh, const aiScene* scene, MeshSettings setting
 
 std::vector<Texture> Game::loadMaterialTextures(aiMaterial * mat, aiTextureType type, MeshSettings settings, bool srgb) {
     std::vector<Texture> textures;
-    for(int i = 0; i < mat->GetTextureCount(type); i++) {
+    for(int i = 0; i < static_cast<int>(mat->GetTextureCount(type)); i++) {
         aiString tex_path;
         mat->GetTexture(type, i, &tex_path);
         bool skip = false;
