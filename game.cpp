@@ -3,7 +3,7 @@
 #include "glm/glm/gtx/norm.hpp"
 
 Game *game;
-const int AA_SAMPLES = 16;
+const int AA_SAMPLES = 8;
 const int SHADOW_WIDTH = 1024;
 const int SHADOW_HEIGHT = 1024;
 

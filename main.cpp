@@ -83,4 +83,6 @@ int main() {
 
     return 0;
 
+    // TODO: update libraries and simplify CMakeLists.txt
+
 }
