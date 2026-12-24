@@ -13,9 +13,12 @@ struct MeshSettings {
 
 class Game {
 public:
-    Game();
+    Game(bool minimized = false);
     ~Game();
     void start();
+    // Renders a few warmup frames, then writes the current frame to
+    // file_path as PNG and returns true. Call after scene setup.
+    bool saveScreenshot(const std::string& file_path);
     
     SObject* loadFile(std::string path, glm::vec3 pos, glm::vec3 rot, glm::vec3 scl, bool transparent = false, GLenum edge = GL_REPEAT);
     Mesh* loadMesh(std::string path, bool transparent = false, GLenum edge = GL_REPEAT);
@@ -94,7 +97,7 @@ private:
 
     bool testBool;
 
-    void initGLFW();
+    void initGLFW(bool minimized);
     void initFrameBuffer();
     void initDepthMap();
     void initUBO();

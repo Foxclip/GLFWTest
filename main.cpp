@@ -1,11 +1,29 @@
+#include <cstring>
 #include <iostream>
 #include <fstream>
 #include <string>
 #include "game.h"
 
-int main() {
+int main(int argc, char* argv[]) {
+    bool minimized = false;
+    bool screenshot = false;
+    std::string screenshot_path;
+    for(int i = 1; i < argc; i++) {
+        if(std::strcmp(argv[i], "--minimized") == 0) {
+            minimized = true;
+        }
+        if(std::strcmp(argv[i], "--screenshot") == 0) {
+            if(i + 1 >= argc) {
+                std::cerr << "ERROR: --screenshot requires a file path argument" << std::endl;
+                return 1;
+            }
+            screenshot = true;
+            screenshot_path = argv[i + 1];
+            minimized = true;
+        }
+    }
 
-    game = new Game();
+    game = new Game(minimized);
 
     game->uniformShader.use();
     game->uniformShader.setVec4("ourColor", 0.5f, 0.1f, 0.1f, 1.0f);
@@ -79,7 +97,14 @@ int main() {
     //game->setBgColor(0.1f, 0.1f, 0.1f);
     //game->uniformShader.setVec4("ourColor", 0.5f, 0.1f, 0.1f, 1.0f);
 
-    game->start();
+    if(screenshot) {
+        if(!game->saveScreenshot(screenshot_path)) {
+            std::cerr << "Failed to save screenshot to " << screenshot_path << std::endl;
+            return 1;
+        }
+    } else {
+        game->start();
+    }
 
     return 0;
 

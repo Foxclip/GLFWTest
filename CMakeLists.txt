@@ -125,6 +125,7 @@ add_executable(${PROJECT_NAME}
     shader.cpp
     sobject.cpp
     stb_image.cpp
+    stb_image_write.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

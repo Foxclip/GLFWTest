@@ -1,6 +1,9 @@
 #include "game.h"
+#include <algorithm>
+#include <filesystem>
 #include <functional>
 #include "glm/glm/gtx/norm.hpp"
+#include "stb_image_write.h"
 
 Game *game;
 const int AA_SAMPLES = 8;
@@ -18,8 +21,8 @@ void scrollCallback(GLFWwindow* window, double xoffset, double yoffset) {
     game->scrCb(window, xoffset, yoffset);
 }
 
-Game::Game() {
-    initGLFW();
+Game::Game(bool minimized) {
+    initGLFW(minimized);
     initShaders();
 }
 
@@ -93,6 +96,11 @@ Mesh* Game::loadMesh(std::string path, bool transparent, GLenum edge) {
 }
 
 void Game::frmbuf_size_cb(GLFWwindow * window, int width, int height) {
+    // Minimizing reports a 0x0 framebuffer; keep the last real size so
+    // rendering (and screenshot capture) continues at full resolution.
+    if(width == 0 || height == 0) {
+        return;
+    }
     glViewport(0, 0, width, height);
     screenWidth = width;
     screenHeight = height;
@@ -115,13 +123,16 @@ void Game::scrCb(GLFWwindow * window, double xoffset, double yoffset) {
     camera.processScroll(yoffset);
 }
 
-void Game::initGLFW() {
+void Game::initGLFW(bool minimized) {
 
     glfwInit();
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
+    if(minimized) {
+        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
+    }
     glfwWindowHint(GLFW_SAMPLES, AA_SAMPLES);
 
     
@@ -141,6 +152,9 @@ void Game::initGLFW() {
         std::cout << "Failed to create GLFW window" << "\n";
         glfwTerminate();
         exit(-1);
+    }
+    if(minimized) {
+        glfwIconifyWindow(window);
     }
     glfwMakeContextCurrent(window);
 
@@ -782,6 +796,40 @@ void Game::start() {
         processPhysics();
         render();
     }
+}
+
+bool Game::saveScreenshot(const std::string& file_path) {
+    // Warm up so animated state (e.g. rotating objects) settles, as in GLVX.
+    const int warmupFrames = 8;
+    for(int i = 0; i < warmupFrames; i++) {
+        processInput(window);
+        processPhysics();
+        render();
+    }
+    if(screenWidth == 0 || screenHeight == 0) {
+        return false;
+    }
+    // Read back the resolved intermediate texture instead of the default
+    // framebuffer: render() has already blitted the MSAA result into it,
+    // and this works for a hidden/minimized window where swapBuffers is
+    // a no-op and the default framebuffer may be black.
+    std::vector<unsigned char> pixels(screenWidth * screenHeight * 3);
+    glBindTexture(GL_TEXTURE_2D, screenColorBufferIntermediate);
+    glGetTexImage(GL_TEXTURE_2D, 0, GL_RGB, GL_UNSIGNED_BYTE, pixels.data());
+    glBindTexture(GL_TEXTURE_2D, 0);
+    // Texture rows are bottom-up; PNG expects top-down.
+    const size_t rowSize = screenWidth * 3;
+    for(unsigned int y = 0; y < screenHeight / 2; y++) {
+        std::swap_ranges(pixels.begin() + y * rowSize,
+                         pixels.begin() + (y + 1) * rowSize,
+                         pixels.begin() + (screenHeight - 1 - y) * rowSize);
+    }
+    std::filesystem::path path(file_path);
+    if(path.has_parent_path()) {
+        std::error_code ec;
+        std::filesystem::create_directories(path.parent_path(), ec);
+    }
+    return stbi_write_png(file_path.c_str(), screenWidth, screenHeight, 3, pixels.data(), rowSize) != 0;
 }
 
 SObject* Game::loadAllMeshes(std::string path, MeshSettings settings) {
