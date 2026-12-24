@@ -4,6 +4,7 @@
 #include <functional>
 #include "glm/glm/gtx/norm.hpp"
 #include "stb_image_write.h"
+#include "utils.h"
 
 Game *game;
 const int AA_SAMPLES = 8;
@@ -1018,6 +1019,8 @@ std::vector<Texture> Game::loadMaterialTextures(aiMaterial * mat, aiTextureType 
     for(int i = 0; i < static_cast<int>(mat->GetTextureCount(type)); i++) {
         aiString tex_path;
         mat->GetTexture(type, i, &tex_path);
+        std::string tex_path_str(tex_path.C_Str());
+        std::vector<std::string> str_split = split_string(tex_path_str, "*");
         bool skip = false;
         for(int j = 0; j < loaded_textures.size(); j++) {
             if(std::strcmp(loaded_textures[j].path.c_str(), tex_path.C_Str()) == 0) {
