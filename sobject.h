@@ -91,7 +91,7 @@ public:
 
 protected:
     std::string name;
-    SObject *parent;
+    SObject *parent = nullptr;
     std::vector<SObject*> children;
     glm::mat4 transform;
 
