@@ -42,14 +42,14 @@ int compileShader(std::string filename, GLenum type) {
 }
 
 Shader::Shader(std::string vertexPath, std::string fragmentPath, std::string geometryPath) {
-
+    bool useGeometryShader = geometryPath != "";
     shaderProgram = glCreateProgram();
     unsigned int vertexShader = compileShader(vertexPath, GL_VERTEX_SHADER);
     unsigned int fragmentShader = compileShader(fragmentPath, GL_FRAGMENT_SHADER);
     unsigned int geometryShader;
     glAttachShader(shaderProgram, vertexShader);
     glAttachShader(shaderProgram, fragmentShader);
-    if(geometryPath != "") {
+    if(useGeometryShader) {
         geometryShader = compileShader(geometryPath, GL_GEOMETRY_SHADER);
         glAttachShader(shaderProgram, geometryShader);
     }
@@ -77,7 +77,9 @@ Shader::Shader(std::string vertexPath, std::string fragmentPath, std::string geo
     }
     glDeleteShader(vertexShader);
     glDeleteShader(fragmentShader);
-    glDeleteShader(geometryShader);
+    if (useGeometryShader) {
+        glDeleteShader(geometryShader);
+    }
 }
 
 void Shader::use() {
