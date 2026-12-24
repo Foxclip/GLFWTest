@@ -1,5 +1,5 @@
 #include "sobject.h"
-#include "glm/gtx/matrix_decompose.hpp"
+#include "glm/glm/gtx/matrix_decompose.hpp"
 
 unsigned int loadTexture(std::string filename, bool srgb, GLenum edge, GLenum interpolation) {
     int width, height, nrChannels;

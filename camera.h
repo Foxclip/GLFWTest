@@ -1,8 +1,8 @@
 #pragma once
 
 #include <glad/glad.h>
-#include "glm/glm.hpp"
-#include "glm/gtc/matrix_transform.hpp"
+#include "glm/glm/glm.hpp"
+#include "glm/glm/gtc/matrix_transform.hpp"
 
 const float D_YAW = -90.0f;
 const float D_PITCH = 0.0f;

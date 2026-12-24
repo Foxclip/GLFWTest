@@ -1,6 +1,6 @@
 #include "game.h"
 #include <functional>
-#include "glm/gtx/norm.hpp"
+#include "glm/glm/gtx/norm.hpp"
 
 Game *game;
 const int AA_SAMPLES = 16;
