@@ -57,6 +57,9 @@ int main(int argc, char* argv[]) {
     SObject* window3 = game->loadFile("models/window/window.obj", glm::vec3(-3.0f, 1.0f, 1.0f), glm::vec3(0.0f), glm::vec3(1.0f), true);
 
     SObject* crate = game->loadFile("models/crate/crate.glb", glm::vec3(0.0f, 2.001f, -3.0f), glm::vec3(0.0f), glm::vec3(1.0f));
+    crate->OnProcessPhysics = [&](double time) {
+        crate->rotate(glm::vec3(-1.0f, 0.0f, 0.0f));
+    };
 
     game->setCubeMap("skybox");
     game->enableCubeMap();
