@@ -3,7 +3,9 @@
 #include <filesystem>
 #include <functional>
 #include "glm/glm/gtx/norm.hpp"
+#include "stb_image.h"
 #include "stb_image_write.h"
+#include "utils.h"
 
 Game *game;
 const int AA_SAMPLES = 8;
@@ -498,19 +500,10 @@ void Game::initShaders() {
 }
 
 void Game::processPhysics() {
-
-    //nanosuit scene
-    objects[1]->rotate(glm::vec3(1.0f, 0.0f, 0.0f));
-
-    //space scene
-    //objects[0]->rotate(glm::vec3(0.0f, 0.0f, 1.0f));
-    //opaqueParticleFields[0]->rotate(glm::vec3(-0.1f, 0.0f, 0.0f));
-
-    //if(objects[0]->getChildren().size() > 5) {
-    //    objects[0]->getChildren()[5]->rotate(glm::vec3(-1.0f, 0.0f, 0.0f));
-    //}
-    //objects[1]->setLocalScale(glm::vec3(1.5 + sin(glfwGetTime())));
-    //objects[2]->setLocalPosition(glm::vec3(3*sin(glfwGetTime()), 1.0f, -3.0f));
+    for (size_t i = 0; i < objects.size(); i++) {
+        double time = glfwGetTime();
+        objects[i]->OnProcessPhysics(time);
+    }
 }
 
 void Game::renderModel(Mesh *mesh, glm::mat4 viewMatrix, bool calculateNormalMatrix, Shader *overrideShader) {
@@ -985,12 +978,12 @@ Mesh* Game::processMesh(aiMesh* mesh, const aiScene* scene, MeshSettings setting
             reflectivity = 0.0f;
         }
 
-        std::vector<Texture> diffuseMaps = loadMaterialTextures(material, aiTextureType_DIFFUSE, settings, true);
+        std::vector<Texture> diffuseMaps = loadMaterialTextures(material, scene, aiTextureType_DIFFUSE, settings, true);
         hasDiffuse = diffuseMaps.size() > 0;
         if(hasDiffuse) {
             diffuseMap = diffuseMaps[0];
         }
-        std::vector<Texture> specularMaps = loadMaterialTextures(material, aiTextureType_SPECULAR, settings, true); //change last argument to false in case of problems with gamma
+        std::vector<Texture> specularMaps = loadMaterialTextures(material, scene, aiTextureType_SPECULAR, settings, true); //change last argument to false in case of problems with gamma
         hasSpecular = specularMaps.size() > 0;
         if(hasSpecular) {
             specularMap = specularMaps[0];
@@ -1013,23 +1006,64 @@ Mesh* Game::processMesh(aiMesh* mesh, const aiScene* scene, MeshSettings setting
 
 }
 
-std::vector<Texture> Game::loadMaterialTextures(aiMaterial * mat, aiTextureType type, MeshSettings settings, bool srgb) {
+std::vector<Texture> Game::loadMaterialTextures(aiMaterial* mat, const aiScene* scene, aiTextureType type, MeshSettings settings, bool srgb) {
     std::vector<Texture> textures;
     for(int i = 0; i < static_cast<int>(mat->GetTextureCount(type)); i++) {
         aiString tex_path;
         mat->GetTexture(type, i, &tex_path);
-        bool skip = false;
-        for(int j = 0; j < loaded_textures.size(); j++) {
-            if(std::strcmp(loaded_textures[j].path.c_str(), tex_path.C_Str()) == 0) {
-                textures.push_back(loaded_textures[j]);
-                skip = true;
-                break;
+        std::string tex_path_str(tex_path.C_Str());
+        std::vector<std::string> str_split = split_string(tex_path_str, "*");
+        bool is_embedded = str_split.size() > 1;
+        if (is_embedded) {
+            const aiTexture* texture = scene->GetEmbeddedTexture(tex_path.C_Str());
+            if (!texture || !texture->pcData) {
+                continue;
             }
-        }
-        if(!skip) {
-            Texture newTexture(settings.directory + "/" + std::string(tex_path.C_Str()), srgb, settings.edg);
-            textures.push_back(newTexture);
-            loaded_textures.push_back(newTexture);
+            if (texture->mHeight == 0) {
+                // Compressed image (PNG/JPEG/...): pcData is the raw encoded bytes
+                // and mWidth is the byte length, not an aiTexel array. Decode first.
+                Texture newTexture(
+                    reinterpret_cast<const unsigned char*>(texture->pcData),
+                    static_cast<int>(texture->mWidth),
+                    srgb,
+                    settings.edg
+                );
+                textures.push_back(newTexture);
+            } else {
+                // Uncompressed: pcData is mWidth*mHeight aiTexel (BGRA8888) pixels.
+                std::vector<unsigned char> rgba(
+                    static_cast<size_t>(texture->mWidth) * texture->mHeight * 4
+                );
+                for (unsigned int i = 0; i < texture->mWidth * texture->mHeight; i++) {
+                    const aiTexel& texel = texture->pcData[i];
+                    rgba[i * 4 + 0] = texel.r;
+                    rgba[i * 4 + 1] = texel.g;
+                    rgba[i * 4 + 2] = texel.b;
+                    rgba[i * 4 + 3] = texel.a;
+                }
+                Texture newTexture(
+                    rgba.data(),
+                    static_cast<int>(texture->mWidth),
+                    static_cast<int>(texture->mHeight),
+                    srgb,
+                    settings.edg
+                );
+                textures.push_back(newTexture);
+            }
+        } else {
+            bool skip = false;
+            for(int j = 0; j < loaded_textures.size(); j++) {
+                if(std::strcmp(loaded_textures[j].path.c_str(), tex_path.C_Str()) == 0) {
+                    textures.push_back(loaded_textures[j]);
+                    skip = true;
+                    break;
+                }
+            }
+            if(!skip) {
+                Texture newTexture(settings.directory + "/" + std::string(tex_path.C_Str()), srgb, settings.edg);
+                textures.push_back(newTexture);
+                loaded_textures.push_back(newTexture);
+            }
         }
     }
     return textures;

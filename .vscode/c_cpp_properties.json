@@ -1,0 +1,22 @@
+{
+    "configurations": [
+        {
+            "name": "Win32",
+            "includePath": [
+                "${workspaceFolder}/include",
+                "${workspaceFolder}",
+                "${workspaceFolder}/glfw/include",
+                "${workspaceFolder}/glad/include",
+                "${workspaceFolder}/glm",
+                "${workspaceFolder}/assimp/include",
+                "${workspaceFolder}/build/assimp/include"
+            ],
+            "defines": [
+                "GLFW_INCLUDE_NONE",
+                "GLM_ENABLE_EXPERIMENTAL"
+            ],
+            "intelliSenseMode": "windows-msvc-x64"
+        }
+    ],
+    "version": 4
+}

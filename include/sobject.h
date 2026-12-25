@@ -1,12 +1,11 @@
 #pragma once
 
 #include <vector>
-#include <memory>
-#include "stb_image.h"
 #include "shader.h"
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
+#include <functional>
 
 struct Vertex {
     glm::vec3 Position;
@@ -14,11 +13,34 @@ struct Vertex {
     glm::vec2 TexCoords;
 };
 
-unsigned int loadTexture(std::string filename, bool srgb, GLenum edge = GL_REPEAT, GLenum interpolation = GL_LINEAR);
+unsigned int loadFromData(
+    unsigned char* data,
+    int width,
+    int height,
+    bool srgb,
+    GLenum edge = GL_REPEAT,
+    GLenum interpolation = GL_LINEAR
+);
+unsigned int loadFromFile(
+    std::string filename,
+    bool srgb,
+    GLenum edge = GL_REPEAT,
+    GLenum interpolation = GL_LINEAR
+);
+unsigned int loadFromMemory(
+    const unsigned char* data,
+    int length,
+    bool srgb,
+    GLenum edge = GL_REPEAT,
+    GLenum interpolation = GL_LINEAR
+);
 
 class Texture {
 public:
     Texture() {}
+    Texture(unsigned char* data, int width, int height, bool srgb, GLenum edge = GL_REPEAT);
+    // Encoded image bytes (e.g. PNG/JPEG embedded in a model); decoded via stb_image.
+    Texture(const unsigned char* encodedData, int encodedLength, bool srgb, GLenum edge = GL_REPEAT);
     Texture(std::string filename, bool srgb, GLenum edge = GL_REPEAT);
     std::string path;
     unsigned int getId();
@@ -73,6 +95,9 @@ struct SpotLight {
 
 class SObject {
 public:
+
+    std::function<void(double)> OnProcessPhysics = [](double time) { };
+
     SObject(const std::string& name);
     SObject(const std::string& name, glm::vec3 pos, glm::vec3 rot, glm::vec3 scl);
     glm::mat4 getGlobalTransform();
