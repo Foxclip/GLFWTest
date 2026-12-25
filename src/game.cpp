@@ -1002,7 +1002,7 @@ Mesh* Game::processMesh(aiMesh* mesh, const aiScene* scene, MeshSettings setting
                              hasDiffuse, hasSpecular
     };
 
-    return new Mesh(std::string(mesh->mName.C_Str()), settings.shader, newMaterial, vertices, indices, settings.edg);
+    return new Mesh(std::string(mesh->mName.C_Str()), settings.shader, newMaterial, vertices, indices);
 
 }
 

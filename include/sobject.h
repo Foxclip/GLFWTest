@@ -129,8 +129,7 @@ public:
         Shader *shader,
         Material material,
         std::vector<Vertex> vertices,
-        std::vector<unsigned int> indices,
-        GLenum edge
+        std::vector<unsigned int> indices
     );
     Material getMaterial();
     unsigned int getVAO();
@@ -147,10 +146,7 @@ private:
     std::vector<Vertex> vertices;
     std::vector<unsigned int> indices;
 
-    Shader *shader; //TODO use smart pointers here
-
-    //TODO get rid of this
-    GLenum edge;
+    Shader* shader;
 
 };
 

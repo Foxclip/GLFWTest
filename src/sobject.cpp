@@ -48,18 +48,16 @@ unsigned int loadFromMemory(const unsigned char* data, int length, bool srgb, GL
 
 Mesh::Mesh(
     const std::string& name,
-    Shader *shader,
+    Shader* shader,
     Material material,
     std::vector<Vertex> vertices,
-    std::vector<unsigned int> indices,
-    GLenum edge
+    std::vector<unsigned int> indices
 ) : SObject(name) {
     this->transform = glm::mat4(1.0f);
     this->shader = shader;
     this->material = material;
     this->vertices = vertices;
     this->indices = indices;
-    this->edge = edge;
     setupMesh();
 
     this->parent = nullptr;
