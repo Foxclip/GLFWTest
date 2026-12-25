@@ -1,12 +1,11 @@
 #pragma once
 
 #include <vector>
-#include <memory>
-#include "stb_image.h"
 #include "shader.h"
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
+#include <functional>
 
 struct Vertex {
     glm::vec3 Position;
@@ -96,6 +95,9 @@ struct SpotLight {
 
 class SObject {
 public:
+
+    std::function<void(double)> OnProcessPhysics = [](double time) { };
+
     SObject(const std::string& name);
     SObject(const std::string& name, glm::vec3 pos, glm::vec3 rot, glm::vec3 scl);
     glm::mat4 getGlobalTransform();

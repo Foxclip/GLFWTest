@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <functional>
 #include "glm/glm/gtx/norm.hpp"
+#include "stb_image.h"
 #include "stb_image_write.h"
 #include "utils.h"
 
@@ -499,19 +500,10 @@ void Game::initShaders() {
 }
 
 void Game::processPhysics() {
-
-    //nanosuit scene
-    objects[1]->rotate(glm::vec3(1.0f, 0.0f, 0.0f));
-
-    //space scene
-    //objects[0]->rotate(glm::vec3(0.0f, 0.0f, 1.0f));
-    //opaqueParticleFields[0]->rotate(glm::vec3(-0.1f, 0.0f, 0.0f));
-
-    //if(objects[0]->getChildren().size() > 5) {
-    //    objects[0]->getChildren()[5]->rotate(glm::vec3(-1.0f, 0.0f, 0.0f));
-    //}
-    //objects[1]->setLocalScale(glm::vec3(1.5 + sin(glfwGetTime())));
-    //objects[2]->setLocalPosition(glm::vec3(3*sin(glfwGetTime()), 1.0f, -3.0f));
+    for (size_t i = 0; i < objects.size(); i++) {
+        double time = glfwGetTime();
+        objects[i]->OnProcessPhysics(time);
+    }
 }
 
 void Game::renderModel(Mesh *mesh, glm::mat4 viewMatrix, bool calculateNormalMatrix, Shader *overrideShader) {

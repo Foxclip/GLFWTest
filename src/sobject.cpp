@@ -1,5 +1,6 @@
 #include "sobject.h"
 #include "glm/glm/gtx/matrix_decompose.hpp"
+#include "stb_image.h"
 
 unsigned int loadFromData(unsigned char* data, int width, int height, bool srgb, GLenum edge, GLenum interpolation) {
     unsigned int texture;
