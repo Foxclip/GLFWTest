@@ -110,6 +110,6 @@ int main(int argc, char* argv[]) {
 
     return 0;
 
-    // TODO: fix compiler warnings
+    // TODO: make specular objects reflect environment
 
 }
