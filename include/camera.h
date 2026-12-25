@@ -1,15 +1,14 @@
 #pragma once
 
-#include <glad/glad.h>
 #include "glm/glm/glm.hpp"
 #include "glm/glm/gtc/matrix_transform.hpp"
 
-const float D_YAW = -90.0f;
-const float D_PITCH = 0.0f;
-const float D_SLOW_SPEED = 4.0f;
-const float D_FAST_SPEED = D_SLOW_SPEED * 4.0f;
-const float D_SENSITIVITY = 0.1f;
-const float D_FOV = 60.0f;
+const float DEFAULT_CAMERA_YAW = -90.0f;
+const float DEFAULT_CAMERA_PITCH = 0.0f;
+const float DEFAULT_CAMERA_SLOW_SPEED = 4.0f;
+const float DEFAULT_CAMERA_FAST_SPEED = DEFAULT_CAMERA_SLOW_SPEED * 4.0f;
+const float DEFAULT_CAMERA_MOUSE_SENSITIVITY = 0.1f;
+const float DEFAULT_CAMERA_FOV = 75.0f;
 
 enum Direction {
     FORWARD,
@@ -23,8 +22,8 @@ enum Direction {
 class Camera {
 public:
 
-    Camera(glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3 up = glm::vec3(0.0f, 1.0f, 0.0f), float yaw = D_YAW, float pitch = D_PITCH);
-    Camera(float posX, float posY, float posZ, float upX, float upY, float upZ, float yaw = D_YAW, float pitch = D_PITCH);
+    Camera(glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3 up = glm::vec3(0.0f, 1.0f, 0.0f), float yaw = DEFAULT_CAMERA_YAW, float pitch = DEFAULT_CAMERA_PITCH);
+    Camera(float posX, float posY, float posZ, float upX, float upY, float upZ, float yaw = DEFAULT_CAMERA_YAW, float pitch = DEFAULT_CAMERA_PITCH);
 
     glm::vec3 cameraPosition;
     glm::vec3 cameraFront;
@@ -49,7 +48,7 @@ private:
 
 };
 
-inline Camera::Camera(glm::vec3 position, glm::vec3 up, float yaw, float pitch): cameraFront(glm::vec3(0.0f, 0.0f, -1.0f)), movementSpeed(D_SLOW_SPEED), mouseSensitivity(D_SENSITIVITY), fov(D_FOV) {
+inline Camera::Camera(glm::vec3 position, glm::vec3 up, float yaw, float pitch): cameraFront(glm::vec3(0.0f, 0.0f, -1.0f)), movementSpeed(DEFAULT_CAMERA_SLOW_SPEED), mouseSensitivity(DEFAULT_CAMERA_MOUSE_SENSITIVITY), fov(DEFAULT_CAMERA_FOV) {
     this->cameraPosition = position;
     this->worldUp = up;
     this->yaw = yaw;
@@ -57,7 +56,7 @@ inline Camera::Camera(glm::vec3 position, glm::vec3 up, float yaw, float pitch):
     updateCameraVectors();
 }
 
-inline Camera::Camera(float posX, float posY, float posZ, float upX, float upY, float upZ, float yaw, float pitch): cameraFront(glm::vec3(0.0f, 0.0f, -1.0f)), movementSpeed(D_SLOW_SPEED), mouseSensitivity(D_SENSITIVITY), fov(D_FOV) {
+inline Camera::Camera(float posX, float posY, float posZ, float upX, float upY, float upZ, float yaw, float pitch): cameraFront(glm::vec3(0.0f, 0.0f, -1.0f)), movementSpeed(DEFAULT_CAMERA_SLOW_SPEED), mouseSensitivity(DEFAULT_CAMERA_MOUSE_SENSITIVITY), fov(DEFAULT_CAMERA_FOV) {
     cameraPosition = glm::vec3(posX, posY, posZ);
     worldUp = glm::vec3(upX, upY, upZ);
     this->yaw = yaw;

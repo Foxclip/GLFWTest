@@ -473,10 +473,10 @@ void Game::processInput(GLFWwindow * window) {
         camera.processKeyboard(DOWN, deltaTime);
     }
     if(glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) {
-        camera.movementSpeed = D_FAST_SPEED;
+        camera.movementSpeed = DEFAULT_CAMERA_FAST_SPEED;
     }
     if(glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_RELEASE) {
-        camera.movementSpeed = D_SLOW_SPEED;
+        camera.movementSpeed = DEFAULT_CAMERA_SLOW_SPEED;
     }
     if(glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) {
         testBool = true;
