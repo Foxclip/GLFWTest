@@ -77,6 +77,7 @@ int main(int argc, char* argv[]) {
 
     return 0;
 
+    // TODO: move classes into separate files
     // TODO: make specular objects reflect environment
     // TODO: make camera into SObject
     // TODO: use smart pointers

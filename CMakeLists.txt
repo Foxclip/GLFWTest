@@ -32,6 +32,9 @@ add_executable(${PROJECT_NAME}
     src/game.cpp
     src/shader.cpp
     src/sobject.cpp
+    src/texture.cpp
+    src/mesh.cpp
+    src/particle_field.cpp
     src/utils.cpp
     src/stb_image.cpp
     src/stb_image_write.cpp

@@ -2,9 +2,13 @@
 #include <algorithm>
 #include <filesystem>
 #include <functional>
+#include <map>
 #include "glm/glm/gtx/norm.hpp"
 #include "stb_image.h"
 #include "stb_image_write.h"
+#include <assimp/Importer.hpp>
+#include <assimp/scene.h>
+#include <assimp/postprocess.h>
 #include "utils.h"
 
 Game *game;

@@ -1,8 +1,15 @@
 #pragma once
 
-#include <map>
 #include "sobject.h"
+#include "mesh.h"
+#include "particle_field.h"
 #include "camera.h"
+
+struct aiNode;
+struct aiScene;
+struct aiMaterial;
+struct aiMesh;
+enum aiTextureType;
 
 struct MeshSettings {
     bool transparent = false;
@@ -54,12 +61,7 @@ private:
     float lastY = 300.0f;
     bool firstMouse = true;
 
-    Camera camera = Camera(glm::vec3(0.0f, 4.0f, 4.0f), glm::vec3(0.0f, 1.0f, 0.0f)); //nanosuit scene
-    //Camera camera = Camera(0.0f, 0.0f, 4.0f, 0.0f, 1.0f, 0.0f);
-    //Camera camera = Camera(3.0f, 4.0f, 2.0f, 0.0f, 1.0f, 0.0f, 0.0f, -90.0f);
-    //Camera camera = Camera(glm::vec3(-3.0f, 1.0f, 6.0f), glm::vec3(0.0f, 1.0f, 0.0f));
-    //Camera camera = Camera(glm::vec3(0.0f, 0.0f, 4.0f), glm::vec3(0.0f, 1.0f, 0.0f)); //space scene
-    //Camera camera = Camera(glm::vec3(0.0f, 2.0f, 4.0f), glm::vec3(0.0f, 1.0f, 0.0f)); //parket scene
+    Camera camera = Camera(glm::vec3(0.0f, 4.0f, 4.0f), glm::vec3(0.0f, 1.0f, 0.0f));
 
     unsigned int screenFrameBufferMultisample;
     unsigned int screenFrameBufferIntermediate;
